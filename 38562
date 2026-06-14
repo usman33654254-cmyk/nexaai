@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="NexaAI"/>
+<meta name="theme-color" content="#08061A"/>
+<meta name="description" content="NexaAI - Your Smart AI Assistant"/>
+<title>NexaAI</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700;800&family=Inter:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --purple:#5B4FE8;--violet:#8B5CF6;--cyan:#06B6D4;
+  --ink:#08061A;--card:#110E2A;--border:rgba(255,255,255,0.08);
+  --snow:#F8F7FF;--silver:#9CA3AF;--gold:#F7971E;--mint:#00C9A7;
+  --safe-top:env(safe-area-inset-top);--safe-bottom:env(safe-area-inset-bottom);
+}
+html,body{height:100%;overflow:hidden;background:var(--ink)}
+body{font-family:'Inter',sans-serif;color:var(--snow);display:flex;flex-direction:column;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom);touch-action:manipulation}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+@keyframes bounce{0%,80%,100%{transform:scale(0.55);opacity:0.35}40%{transform:scale(1);opacity:1}}
+@keyframes glow{0%,100%{box-shadow:0 0 16px rgba(91,79,232,0.4)}50%{box-shadow:0 0 32px rgba(91,79,232,0.8),0 0 48px rgba(6,182,212,0.3)}}
+@keyframes slideUp{from{transform:translateY(100%);opacity:0}to{transform:translateY(0);opacity:1}}
+.screen{display:none;flex-direction:column;height:100%;animation:fadeUp .3s ease}
+.screen.active{display:flex}
+
+/* SPLASH */
+#splash{background:linear-gradient(160deg,#08061A 0%,#1a1440 50%,#08061A 100%);align-items:center;justify-content:center;gap:20px;position:relative;overflow:hidden}
+#splash::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 70% 50% at 50% 30%,rgba(91,79,232,0.2),transparent)}
+.splash-logo{width:100px;height:100px;border-radius:28px;background:linear-gradient(135deg,var(--purple),var(--cyan));display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:800;font-size:52px;color:#fff;animation:glow 2s ease-in-out infinite;position:relative;z-index:1}
+.splash-name{font-family:'Space Grotesk',sans-serif;font-size:36px;font-weight:800;position:relative;z-index:1}
+.splash-name span{background:linear-gradient(90deg,var(--violet),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.splash-tag{color:var(--silver);font-size:14px;position:relative;z-index:1}
+.splash-loader{width:48px;height:4px;background:rgba(255,255,255,0.1);border-radius:4px;overflow:hidden;margin-top:32px;position:relative;z-index:1}
+.splash-loader-bar{height:100%;background:linear-gradient(90deg,var(--purple),var(--cyan));border-radius:4px;width:0%;transition:width 2s ease}
+
+/* TOP BAR */
+.top-bar{padding:14px 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);background:rgba(8,6,26,0.95);backdrop-filter:blur(20px);flex-shrink:0}
+.top-logo{display:flex;align-items:center;gap:10px}
+.top-mark{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--purple),var(--cyan));display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:800;font-size:18px;color:#fff}
+.top-name{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:18px}
+.top-name span{background:linear-gradient(90deg,var(--violet),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.top-plan{padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700;background:linear-gradient(135deg,var(--gold),#FFD200);color:#000}
+
+/* HOME */
+#home{background:var(--ink)}
+.home-scroll{flex:1;overflow-y:auto;padding:20px 16px 100px}
+.home-scroll::-webkit-scrollbar{display:none}
+.welcome-card{background:linear-gradient(135deg,rgba(91,79,232,0.2),rgba(6,182,212,0.1));border:1px solid rgba(91,79,232,0.3);border-radius:20px;padding:20px;margin-bottom:20px;text-align:center}
+.welcome-card h2{font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;margin-bottom:6px}
+.welcome-card p{font-size:13px;color:var(--silver);margin-bottom:16px}
+.start-chat-btn{padding:12px 28px;border-radius:12px;font-size:14px;font-weight:600;background:linear-gradient(135deg,var(--purple),var(--violet));color:#fff;border:none;cursor:pointer;box-shadow:0 6px 20px rgba(91,79,232,0.4)}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+.stat-box{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px 10px;text-align:center}
+.stat-val{font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;color:#fff}
+.stat-lbl{font-size:10px;color:var(--silver);margin-top:2px}
+.section-head{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:600;color:var(--silver);margin-bottom:12px;letter-spacing:0.5px}
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.quick-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;cursor:pointer;transition:transform .15s,border-color .2s}
+.quick-card:active{transform:scale(0.97);border-color:rgba(91,79,232,0.4)}
+.quick-icon{font-size:24px;margin-bottom:8px}
+.quick-title{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:600;color:#fff;margin-bottom:3px}
+.quick-sub{font-size:11px;color:var(--silver)}
+.recent-item{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin-bottom:10px;cursor:pointer;display:flex;align-items:center;gap:12px}
+.recent-item:active{border-color:rgba(91,79,232,0.4)}
+.recent-avatar{width:40px;height:40px;border-radius:50%;flex-shrink:0;background:linear-gradient(135deg,var(--purple),var(--cyan));display:flex;align-items:center;justify-content:center;font-size:18px}
+.recent-info{flex:1;min-width:0}
+.recent-title{font-size:13px;font-weight:500;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recent-preview{font-size:11px;color:var(--silver);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.recent-time{font-size:10px;color:rgba(255,255,255,0.3);flex-shrink:0}
+
+/* CHAT */
+#chat{background:var(--ink)}
+.chat-topbar{padding:12px 16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--border);background:rgba(8,6,26,0.95);backdrop-filter:blur(20px);flex-shrink:0}
+.chat-back{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.07);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;flex-shrink:0}
+.chat-bot-info{flex:1}
+.chat-bot-name{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:15px}
+.chat-bot-status{font-size:11px;color:var(--mint);display:flex;align-items:center;gap:4px;margin-top:1px}
+.status-dot{width:5px;height:5px;border-radius:50%;background:var(--mint);animation:pulse 2s infinite}
+.chat-clear{width:34px;height:34px;border-radius:50%;background:rgba(255,80,80,0.12);border:1px solid rgba(255,80,80,0.25);display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer}
+.chat-msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.chat-msgs::-webkit-scrollbar{display:none}
+.msg{display:flex;gap:8px;animation:fadeUp .25s ease}
+.msg.user{flex-direction:row-reverse}
+.mavatar{width:30px;height:30px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px}
+.mavatar.bot{background:linear-gradient(135deg,var(--purple),var(--cyan))}
+.mavatar.user{background:linear-gradient(135deg,var(--gold),#FFD200)}
+.mbubble-wrap{max-width:78%}
+.mbubble{padding:10px 14px;font-size:14px;line-height:1.55;border-radius:18px;word-break:break-word;white-space:pre-wrap}
+.msg.bot .mbubble{background:rgba(255,255,255,0.07);border:1px solid var(--border);border-radius:18px 18px 18px 4px}
+.msg.user .mbubble{background:linear-gradient(135deg,var(--purple),var(--violet));border-radius:18px 18px 4px 18px}
+.mtime{font-size:10px;color:rgba(255,255,255,0.25);margin-top:3px;padding:0 4px}
+.msg.user .mtime{text-align:right}
+.typing-wrap{display:flex;gap:8px;align-items:flex-end}
+.typing-bubble{padding:10px 14px;background:rgba(255,255,255,0.07);border:1px solid var(--border);border-radius:18px 18px 18px 4px;display:flex;gap:4px;align-items:center}
+.tdot{width:6px;height:6px;border-radius:50%;background:var(--purple)}
+.tdot:nth-child(1){animation:bounce 1.2s .0s infinite}
+.tdot:nth-child(2){animation:bounce 1.2s .2s infinite}
+.tdot:nth-child(3){animation:bounce 1.2s .4s infinite}
+.chat-input-area{padding:10px 12px;border-top:1px solid var(--border);background:rgba(8,6,26,0.95);backdrop-filter:blur(20px);display:flex;gap:8px;align-items:flex-end;flex-shrink:0;padding-bottom:max(10px,var(--safe-bottom))}
+.chat-input{flex:1;background:rgba(255,255,255,0.07);border:1px solid var(--border);border-radius:20px;padding:10px 16px;color:var(--snow);font-size:14px;font-family:'Inter',sans-serif;outline:none;max-height:100px;overflow-y:auto;resize:none;line-height:1.4}
+.chat-input::placeholder{color:rgba(255,255,255,0.25)}
+.send-btn{width:42px;height:42px;border-radius:50%;flex-shrink:0;background:linear-gradient(135deg,var(--purple),var(--violet));border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:17px;box-shadow:0 4px 16px rgba(91,79,232,0.4);transition:transform .15s}
+.send-btn:active{transform:scale(0.92)}
+.suggestions{display:flex;gap:8px;overflow-x:auto;padding:0 12px 10px;flex-shrink:0}
+.suggestions::-webkit-scrollbar{display:none}
+.chip{white-space:nowrap;padding:7px 14px;border-radius:20px;font-size:12px;background:rgba(91,79,232,0.15);border:1px solid rgba(91,79,232,0.35);color:#A89CFF;cursor:pointer;flex-shrink:0}
+.chip:active{background:rgba(91,79,232,0.3)}
+
+/* PRICING */
+#pricing{background:var(--ink)}
+.pricing-scroll{flex:1;overflow-y:auto;padding:20px 16px 100px}
+.pricing-scroll::-webkit-scrollbar{display:none}
+.pricing-hero{text-align:center;margin-bottom:28px}
+.pricing-hero h2{font-family:'Space Grotesk',sans-serif;font-size:26px;font-weight:800;margin-bottom:8px}
+.pricing-hero p{font-size:13px;color:var(--silver)}
+.plan-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:24px;margin-bottom:14px;position:relative}
+.plan-card:active{transform:scale(0.98)}
+.plan-card.popular{border-color:var(--purple);box-shadow:0 0 30px rgba(91,79,232,0.2)}
+.pop-badge{position:absolute;top:-11px;left:50%;transform:translateX(-50%);padding:3px 16px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:1px;background:linear-gradient(135deg,var(--purple),var(--violet));color:#fff;white-space:nowrap}
+.plan-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.plan-left{display:flex;align-items:center;gap:12px}
+.plan-icon{font-size:28px}
+.plan-name{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:700}
+.plan-price{text-align:right}
+.plan-amount{font-family:'Space Grotesk',sans-serif;font-size:26px;font-weight:800}
+.plan-period{font-size:11px;color:var(--silver)}
+.plan-features{display:flex;flex-direction:column;gap:8px;margin-bottom:18px}
+.plan-feat{display:flex;align-items:center;gap:8px;font-size:13px;color:rgba(255,255,255,0.7)}
+.feat-check{color:var(--mint);font-weight:700;font-size:14px}
+.plan-btn{width:100%;padding:13px;border-radius:14px;font-size:15px;font-weight:600;border:none;cursor:pointer;transition:opacity .2s}
+.plan-btn.purple{background:linear-gradient(135deg,var(--purple),var(--violet));color:#fff;box-shadow:0 6px 20px rgba(91,79,232,0.4)}
+.plan-btn.gold{background:linear-gradient(135deg,var(--gold),#FFD200);color:#000}
+.plan-btn.outline{background:rgba(255,255,255,0.07);border:1px solid var(--border);color:var(--snow)}
+.plan-btn:active{opacity:0.8}
+
+/* PROFILE */
+#profile{background:var(--ink)}
+.profile-scroll{flex:1;overflow-y:auto;padding:20px 16px 100px}
+.profile-scroll::-webkit-scrollbar{display:none}
+.profile-hero{text-align:center;padding:20px 0 28px}
+.profile-avatar{width:80px;height:80px;border-radius:50%;margin:0 auto 14px;background:linear-gradient(135deg,var(--purple),var(--cyan));display:flex;align-items:center;justify-content:center;font-size:36px;animation:glow 3s ease-in-out infinite}
+.profile-name{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700}
+.profile-email{font-size:13px;color:var(--silver);margin-top:4px}
+.profile-plan-badge{display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:6px 16px;border-radius:20px;font-size:12px;font-weight:600;background:linear-gradient(135deg,var(--gold),#FFD200);color:#000}
+.menu-section{margin-bottom:20px}
+.menu-label{font-size:11px;color:var(--silver);font-weight:600;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:10px;padding-left:4px}
+.menu-item{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin-bottom:8px;cursor:pointer}
+.menu-item:active{border-color:rgba(91,79,232,0.4)}
+.menu-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.menu-text{flex:1}
+.menu-title{font-size:14px;font-weight:500;color:#fff}
+.menu-sub{font-size:11px;color:var(--silver);margin-top:1px}
+.menu-arrow{color:rgba(255,255,255,0.25);font-size:16px}
+
+/* BOTTOM NAV */
+.bottom-nav{display:flex;border-top:1px solid var(--border);background:rgba(8,6,26,0.97);backdrop-filter:blur(20px);padding-bottom:max(10px,var(--safe-bottom));flex-shrink:0}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;padding:10px 0;cursor:pointer;color:var(--silver);gap:4px;border:none;background:none;transition:color .2s}
+.nav-item.active{color:var(--purple)}
+.nav-icon{font-size:22px}
+.nav-label{font-size:10px;font-weight:500}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.85);display:flex;align-items:flex-end;justify-content:center;z-index:200;opacity:0;pointer-events:none;transition:opacity .3s}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal-sheet{background:linear-gradient(180deg,#1a1640,#110E2A);border:1px solid rgba(91,79,232,0.25);border-radius:24px 24px 0 0;padding:24px 20px;width:100%;padding-bottom:max(24px,var(--safe-bottom));animation:slideUp .3s ease}
+.sheet-handle{width:40px;height:4px;border-radius:4px;background:rgba(255,255,255,0.15);margin:0 auto 20px}
+.sheet-title{font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;margin-bottom:6px}
+.sheet-sub{font-size:13px;color:var(--silver);margin-bottom:20px}
+.sheet-input{width:100%;padding:13px 16px;border-radius:14px;background:rgba(255,255,255,0.07);border:1px solid var(--border);color:var(--snow);font-size:15px;font-family:'Inter',sans-serif;outline:none;margin-bottom:10px}
+.sheet-input:focus{border-color:var(--purple)}
+.sheet-input::placeholder{color:rgba(255,255,255,0.25)}
+.sheet-btn{width:100%;padding:14px;border-radius:14px;font-size:16px;font-weight:600;background:linear-gradient(135deg,var(--purple),var(--violet));color:#fff;border:none;cursor:pointer;margin-top:4px;box-shadow:0 6px 20px rgba(91,79,232,0.4)}
+.sheet-btn:active{opacity:0.85}
+
+/* TOAST */
+.toast{position:fixed;bottom:calc(72px + var(--safe-bottom));left:16px;right:16px;z-index:300;background:linear-gradient(135deg,var(--purple),var(--violet));color:#fff;padding:13px 18px;border-radius:14px;font-size:14px;font-weight:500;text-align:center;box-shadow:0 8px 24px rgba(91,79,232,0.5);transform:translateY(20px);opacity:0;transition:all .3s;pointer-events:none}
+.toast.show{transform:translateY(0);opacity:1}
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div class="screen active" id="splash">
+  <div class="splash-logo">N</div>
+  <div class="splash-name">Nexa<span>AI</span></div>
+  <div class="splash-tag">Your Smart AI Assistant</div>
+  <div class="splash-loader"><div class="splash-loader-bar" id="loaderBar"></div></div>
+</div>
+
+<!-- HOME -->
+<div class="screen" id="home">
+  <div class="top-bar">
+    <div class="top-logo">
+      <div class="top-mark">N</div>
+      <div class="top-name">Nexa<span>AI</span></div>
+    </div>
+    <div class="top-plan" id="topPlan">FREE</div>
+  </div>
+  <div class="home-scroll">
+    <div class="welcome-card">
+      <h2>Welcome to NexaAI! 👋</h2>
+      <p>Your smart AI assistant. Ask anything and get instant answers!</p>
+      <button class="start-chat-btn" onclick="goTo('chat')">Start Chatting ✨</button>
+    </div>
+    <div class="stats-row">
+      <div class="stat-box"><div class="stat-val" id="homeRemain">10</div><div class="stat-lbl">Messages Left</div></div>
+      <div class="stat-box"><div class="stat-val" id="homeMsgs">0</div><div class="stat-lbl">Sent Today</div></div>
+      <div class="stat-box"><div class="stat-val" id="homePlan">Free</div><div class="stat-lbl">Your Plan</div></div>
+    </div>
+    <div class="section-head">QUICK ACTIONS</div>
+    <div class="quick-grid">
+      <div class="quick-card" onclick="startQuick('Help me write a professional CV and resume')"><div class="quick-icon">📄</div><div class="quick-title">Write CV</div><div class="quick-sub">Professional resume</div></div>
+      <div class="quick-card" onclick="startQuick('Write engaging social media content for my business')"><div class="quick-icon">✍️</div><div class="quick-title">Write Content</div><div class="quick-sub">Blog & social media</div></div>
+      <div class="quick-card" onclick="startQuick('Give me 5 profitable business ideas for 2025')"><div class="quick-icon">💡</div><div class="quick-title">Business Ideas</div><div class="quick-sub">Start your venture</div></div>
+      <div class="quick-card" onclick="startQuick('Help me improve my English speaking and writing skills')"><div class="quick-icon">🌐</div><div class="quick-title">Learn English</div><div class="quick-sub">Daily practice</div></div>
+      <div class="quick-card" onclick="startQuick('Write a professional business email for me')"><div class="quick-icon">📧</div><div class="quick-title">Write Email</div><div class="quick-sub">Professional emails</div></div>
+      <div class="quick-card" onclick="startQuick('Teach me Python programming from scratch')"><div class="quick-icon">💻</div><div class="quick-title">Learn Coding</div><div class="quick-sub">Python, web dev</div></div>
+    </div>
+    <div class="section-head">RECENT CHATS</div>
+    <div id="recentChats"><div style="text-align:center;padding:30px;color:var(--silver);font-size:13px">No chats yet. Start your first conversation! 💬</div></div>
+  </div>
+  <div class="bottom-nav">
+    <button class="nav-item active" onclick="goTo('home')"><div class="nav-icon">🏠</div><div class="nav-label">Home</div></button>
+    <button class="nav-item" onclick="goTo('chat')"><div class="nav-icon">💬</div><div class="nav-label">Chat</div></button>
+    <button class="nav-item" onclick="goTo('pricing')"><div class="nav-icon">💎</div><div class="nav-label">Plans</div></button>
+    <button class="nav-item" onclick="goTo('profile')"><div class="nav-icon">👤</div><div class="nav-label">Profile</div></button>
+  </div>
+</div>
+
+<!-- CHAT -->
+<div class="screen" id="chat">
+  <div class="chat-topbar">
+    <div class="chat-back" onclick="goTo('home')">←</div>
+    <div class="chat-bot-info">
+      <div class="chat-bot-name">NexaAI Assistant</div>
+      <div class="chat-bot-status"><span class="status-dot"></span> Online — Ready to help</div>
+    </div>
+    <div style="font-size:12px;color:var(--silver)" id="chatRemainTop">10 left</div>
+    <div class="chat-clear" onclick="clearChat()">🗑</div>
+  </div>
+  <div class="chat-msgs" id="chatMsgs">
+    <div class="msg bot">
+      <div class="mavatar bot">🤖</div>
+      <div class="mbubble-wrap">
+        <div class="mbubble">Hello! 👋 I'm NexaAI, your smart AI assistant. How can I help you today?</div>
+        <div class="mtime" id="initMsgTime"></div>
+      </div>
+    </div>
+  </div>
+  <div class="suggestions" id="chipArea">
+    <div class="chip" onclick="sendFromChip(this)">Write my CV</div>
+    <div class="chip" onclick="sendFromChip(this)">Business ideas</div>
+    <div class="chip" onclick="sendFromChip(this)">Write an email</div>
+    <div class="chip" onclick="sendFromChip(this)">Learn English</div>
+    <div class="chip" onclick="sendFromChip(this)">Teach me coding</div>
+    <div class="chip" onclick="sendFromChip(this)">Translate text</div>
+  </div>
+  <div class="chat-input-area">
+    <textarea class="chat-input" id="chatInput" placeholder="Type your message... (Enter to send)" rows="1"
+      oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,100)+'px'"
+      onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMsg()}"></textarea>
+    <button class="send-btn" onclick="sendMsg()">➤</button>
+  </div>
+  <div class="bottom-nav">
+    <button class="nav-item" onclick="goTo('home')"><div class="nav-icon">🏠</div><div class="nav-label">Home</div></button>
+    <button class="nav-item active" onclick="goTo('chat')"><div class="nav-icon">💬</div><div class="nav-label">Chat</div></button>
+    <button class="nav-item" onclick="goTo('pricing')"><div class="nav-icon">💎</div><div class="nav-label">Plans</div></button>
+    <button class="nav-item" onclick="goTo('profile')"><div class="nav-icon">👤</div><div class="nav-label">Profile</div></button>
+  </div>
+</div>
+
+<!-- PRICING -->
+<div class="screen" id="pricing">
+  <div class="top-bar">
+    <div class="top-logo"><div class="top-mark">N</div><div class="top-name">Nexa<span>AI</span></div></div>
+    <div class="top-plan">FREE</div>
+  </div>
+  <div class="pricing-scroll">
+    <div class="pricing-hero">
+      <h2>Choose Your Plan 💎</h2>
+      <p>Start free. Upgrade anytime. Cancel anytime.</p>
+    </div>
+    <div class="plan-card">
+      <div class="plan-top">
+        <div class="plan-left"><div class="plan-icon">🆓</div><div class="plan-name">Free</div></div>
+        <div class="plan-price"><div class="plan-amount">$0</div><div class="plan-period">Forever</div></div>
+      </div>
+      <div class="plan-features">
+        <div class="plan-feat"><span class="feat-check">✓</span>10 messages per day</div>
+        <div class="plan-feat"><span class="feat-check">✓</span>AI chat assistant</div>
+        <div class="plan-feat"><span class="feat-check">✓</span>Basic features</div>
+      </div>
+      <button class="plan-btn outline" onclick="showToast('You are on the Free plan!')">Current Plan</button>
+    </div>
+    <div class="plan-card popular">
+      <div class="pop-badge">⭐ MOST POPULAR</div>
+      <div class="plan-top">
+        <div class="plan-left"><div class="plan-icon">⚡</div><div class="plan-name">Pro</div></div>
+        <div class="plan-price"><div class="plan-amount" style="background:linear-gradient(90deg,var(--violet),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent">$4.99</div><div class="plan-period">/month</div></div>
+      </div>
+      <div class="plan-features">
+        <div class="plan-feat"><span class="feat-check">✓</span>500 messages/month</div>
+        <div class="plan-feat"><span class="feat-check">✓</span>Priority fast responses</div>
+        <div class="plan-feat"><span class="feat-check">✓</span>Chat history saved</div>
+        <div class="plan-feat"><span class="feat-check">✓</span>Email support</div>
+      </div>
+      <button class="plan-btn purple" onclick="openSheet('pro')">Get Pro — $4.99/mo</button>
+    </div>
+    <div class="plan-card">
+      <div class="plan-top">
+        <div class="plan-left"><div class="plan-icon">🔥</div><div class="plan-name">Ultra</div></div>
+        <div class="plan-price"><div class="plan-amount" style="color:var(--gold)">$9.99</div><div class="plan-period">/month</div></div>
+      </div>
+      <div class="plan-features">
+        <div class="plan-feat"><span class="feat-check">✓</span>Unlimited messages</div>
+        <div class="plan-feat"><span class="feat-check">✓</span>Fastest AI model</div>
+        <div class="plan-feat"><span class="feat-check">✓</span>Priority 24/7 support</div>
+        <div class="plan-feat"><span class="feat-check">✓</span>API access</div>
+        <div class="plan-feat"><span class="feat-check">✓</span>Custom AI persona</div>
+      </div>
+      <button class="plan-btn gold" onclick="openSheet('ultra')">Get Ultra — $9.99/mo</button>
+    </div>
+    <div style="background:rgba(247,151,30,0.08);border:1px solid rgba(247,151,30,0.2);border-radius:16px;padding:16px;margin-top:8px">
+      <div style="color:var(--gold);font-weight:600;font-size:13px;margin-bottom:6px">💳 Secure Payment</div>
+      <div style="font-size:12px;color:var(--silver);line-height:1.6">Pay securely via Stripe — All major cards, Apple Pay & Google Pay accepted.</div>
+    </div>
+  </div>
+  <div class="bottom-nav">
+    <button class="nav-item" onclick="goTo('home')"><div class="nav-icon">🏠</div><div class="nav-label">Home</div></button>
+    <button class="nav-item" onclick="goTo('chat')"><div class="nav-icon">💬</div><div class="nav-label">Chat</div></button>
+    <button class="nav-item active" onclick="goTo('pricing')"><div class="nav-icon">💎</div><div class="nav-label">Plans</div></button>
+    <button class="nav-item" onclick="goTo('profile')"><div class="nav-icon">👤</div><div class="nav-label">Profile</div></button>
+  </div>
+</div>
+
+<!-- PROFILE -->
+<div class="screen" id="profile">
+  <div class="top-bar">
+    <div class="top-logo"><div class="top-mark">N</div><div class="top-name">Nexa<span>AI</span></div></div>
+    <div class="top-plan">FREE</div>
+  </div>
+  <div class="profile-scroll">
+    <div class="profile-hero">
+      <div class="profile-avatar">👤</div>
+      <div class="profile-name" id="profileName">Guest User</div>
+      <div class="profile-email" id="profileEmail">guest@nexaai.com</div>
+      <div class="profile-plan-badge">🆓 Free Plan</div>
+    </div>
+    <div class="menu-section">
+      <div class="menu-label">Account</div>
+      <div class="menu-item" onclick="openSheet('login')"><div class="menu-icon" style="background:rgba(91,79,232,0.15)">👤</div><div class="menu-text"><div class="menu-title">Edit Profile</div><div class="menu-sub">Update your name & email</div></div><div class="menu-arrow">›</div></div>
+      <div class="menu-item" onclick="goTo('pricing')"><div class="menu-icon" style="background:rgba(247,151,30,0.15)">💎</div><div class="menu-text"><div class="menu-title">Upgrade Plan</div><div class="menu-sub">Get Pro or Ultra</div></div><div class="menu-arrow">›</div></div>
+    </div>
+    <div class="menu-section">
+      <div class="menu-label">Your Stats</div>
+      <div class="menu-item"><div class="menu-icon" style="background:rgba(6,182,212,0.15)">💬</div><div class="menu-text"><div class="menu-title">Total Messages</div><div class="menu-sub" id="profileMsgCount">0 messages sent</div></div></div>
+      <div class="menu-item"><div class="menu-icon" style="background:rgba(0,201,167,0.15)">📅</div><div class="menu-text"><div class="menu-title">Member Since</div><div class="menu-sub" id="memberSince">Today</div></div></div>
+    </div>
+    <div class="menu-section">
+      <div class="menu-label">App</div>
+      <div class="menu-item" onclick="showToast('Your data is 100% safe & encrypted! 🔒')"><div class="menu-icon" style="background:rgba(91,79,232,0.15)">🔒</div><div class="menu-text"><div class="menu-title">Privacy Policy</div><div class="menu-sub">Your data is protected</div></div><div class="menu-arrow">›</div></div>
+      <div class="menu-item" onclick="showToast('NexaAI v1.0.0 — Made with ❤️')"><div class="menu-icon" style="background:rgba(255,255,255,0.06)">ℹ️</div><div class="menu-text"><div class="menu-title">About NexaAI</div><div class="menu-sub">Version 1.0.0</div></div><div class="menu-arrow">›</div></div>
+      <div class="menu-item" onclick="clearChat();showToast('Chat history cleared! 🗑️')"><div class="menu-icon" style="background:rgba(255,80,80,0.12)">🗑️</div><div class="menu-text"><div class="menu-title">Clear Chat History</div><div class="menu-sub">Delete all conversations</div></div><div class="menu-arrow">›</div></div>
+    </div>
+  </div>
+  <div class="bottom-nav">
+    <button class="nav-item" onclick="goTo('home')"><div class="nav-icon">🏠</div><div class="nav-label">Home</div></button>
+    <button class="nav-item" onclick="goTo('chat')"><div class="nav-icon">💬</div><div class="nav-label">Chat</div></button>
+    <button class="nav-item" onclick="goTo('pricing')"><div class="nav-icon">💎</div><div class="nav-label">Plans</div></button>
+    <button class="nav-item active" onclick="goTo('profile')"><div class="nav-icon">👤</div><div class="nav-label">Profile</div></button>
+  </div>
+</div>
+
+<!-- BOTTOM SHEET -->
+<div class="modal-overlay" id="sheetOverlay" onclick="if(event.target===this)closeSheet()">
+  <div class="modal-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="sheetTitle">Sign Up</div>
+    <div class="sheet-sub" id="sheetSub">Create your NexaAI account</div>
+    <div id="sheetBody"></div>
+    <button class="sheet-btn" id="sheetBtn" onclick="handleSheet()">Continue</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let msgCount=0,maxMsgs=10,chatHistory=[],loading=false,currentSheetType='';
+const sessionStart=new Date();
+function fmtTime(d){return d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',hour12:true})}
+function fmtDate(d){return d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}
+document.getElementById('initMsgTime').textContent=fmtTime(new Date())+' • '+fmtDate(new Date());
+document.getElementById('memberSince').textContent=fmtDate(new Date());
+
+window.onload=()=>{
+  setTimeout(()=>{document.getElementById('loaderBar').style.width='100%'},100);
+  setTimeout(()=>goTo('home'),2400);
+};
+
+function goTo(screen){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(screen).classList.add('active');
+  if(screen==='profile')updateProfile();
+}
+
+async function sendMsg(){
+  const inp=document.getElementById('chatInput');
+  const text=inp.value.trim();
+  if(!text||loading)return;
+  if(msgCount>=maxMsgs){openSheet('upgrade');return;}
+  document.getElementById('chipArea').style.display='none';
+  inp.value='';inp.style.height='auto';
+  msgCount++;updateCounts();
+  appendMsg('user',text,new Date());
+  chatHistory.push({role:'user',content:text});
+  loading=true;showTyping();
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-6',max_tokens:1000,
+        system:'You are NexaAI, a helpful smart AI assistant. Always reply in English. Be friendly, concise and helpful. Keep replies clear for mobile users.',
+        messages:chatHistory
+      })
+    });
+    const data=await res.json();
+    const reply=data.content?.[0]?.text||'Sorry, an error occurred. Please try again.';
+    chatHistory.push({role:'assistant',content:reply});
+    hideTyping();appendMsg('bot',reply,new Date());
+    saveRecent(text,reply);
+  }catch{
+    hideTyping();appendMsg('bot','Network error. Please check your connection and try again.',new Date());
+  }
+  loading=false;
+}
+
+function sendFromChip(el){document.getElementById('chatInput').value=el.textContent;sendMsg();}
+function startQuick(text){goTo('chat');setTimeout(()=>{document.getElementById('chatInput').value=text;sendMsg();},300);}
+
+function appendMsg(role,text,time){
+  const box=document.getElementById('chatMsgs');
+  const d=document.createElement('div');
+  d.className='msg '+role;
+  d.innerHTML=`<div class="mavatar ${role}">${role==='bot'?'🤖':'👤'}</div>
+    <div class="mbubble-wrap">
+      <div class="mbubble">${text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>
+      <div class="mtime">${fmtTime(time)} • ${fmtDate(time)}</div>
+    </div>`;
+  box.appendChild(d);box.scrollTop=box.scrollHeight;
+}
+
+let typingEl=null;
+function showTyping(){
+  const box=document.getElementById('chatMsgs');
+  typingEl=document.createElement('div');
+  typingEl.className='msg bot';
+  typingEl.innerHTML=`<div class="mavatar bot">🤖</div><div class="typing-bubble"><div class="tdot"></div><div class="tdot"></div><div class="tdot"></div></div>`;
+  box.appendChild(typingEl);box.scrollTop=box.scrollHeight;
+}
+function hideTyping(){if(typingEl){typingEl.remove();typingEl=null;}}
+
+function clearChat(){
+  document.getElementById('chatMsgs').innerHTML=`<div class="msg bot"><div class="mavatar bot">🤖</div><div class="mbubble-wrap"><div class="mbubble">Chat cleared! Start a new conversation. 😊</div><div class="mtime">${fmtTime(new Date())}</div></div></div>`;
+  chatHistory=[];
+  document.getElementById('chipArea').style.display='flex';
+}
+
+function saveRecent(userMsg,botMsg){
+  const rc=document.getElementById('recentChats');
+  if(!rc.querySelector('.recent-item'))rc.innerHTML='';
+  const d=document.createElement('div');
+  d.className='recent-item';d.onclick=()=>goTo('chat');
+  d.innerHTML=`<div class="recent-avatar">🤖</div>
+    <div class="recent-info">
+      <div class="recent-title">${userMsg.substring(0,40)}${userMsg.length>40?'...':''}</div>
+      <div class="recent-preview">${botMsg.substring(0,50)}...</div>
+    </div>
+    <div class="recent-time">${fmtTime(new Date())}</div>`;
+  rc.insertBefore(d,rc.firstChild);
+  if(rc.children.length>5)rc.removeChild(rc.lastChild);
+}
+
+function updateCounts(){
+  const rem=Math.max(0,maxMsgs-msgCount);
+  document.getElementById('homeRemain').textContent=maxMsgs===9999?'∞':rem;
+  document.getElementById('homeMsgs').textContent=msgCount;
+  document.getElementById('chatRemainTop').textContent=(maxMsgs===9999?'∞':rem)+' left';
+}
+function updateProfile(){document.getElementById('profileMsgCount').textContent=msgCount+' messages sent';}
+
+function openSheet(type){
+  currentSheetType=type;
+  const btn=document.getElementById('sheetBtn');
+  const body=document.getElementById('sheetBody');
+  btn.style.background='linear-gradient(135deg,#5B4FE8,#8B5CF6)';btn.style.color='#fff';
+  if(type==='login'){
+    document.getElementById('sheetTitle').textContent='👤 Edit Profile';
+    document.getElementById('sheetSub').textContent='Update your name and email';
+    body.innerHTML=`<input class="sheet-input" id="sName" placeholder="Your Name" type="text"/><input class="sheet-input" id="sEmail" placeholder="Email Address" type="email"/>`;
+    btn.textContent='Save Profile';
+  }else if(type==='pro'){
+    document.getElementById('sheetTitle').textContent='⚡ Upgrade to Pro';
+    document.getElementById('sheetSub').textContent='500 messages/month — $4.99/month';
+    body.innerHTML=`<div style="background:rgba(91,79,232,0.12);border:1px solid rgba(91,79,232,0.3);border-radius:12px;padding:14px;margin-bottom:12px;font-size:13px;color:rgba(255,255,255,0.7)">Plan: <strong style="color:#fff">Pro — $4.99/month</strong><br><br>💳 Secure payment via Stripe<br>All major cards, Apple Pay & Google Pay</div><input class="sheet-input" id="sName" placeholder="Your Name"/><input class="sheet-input" id="sEmail" placeholder="Email Address" type="email"/>`;
+    btn.textContent='Pay $4.99 via Stripe';
+  }else if(type==='ultra'){
+    document.getElementById('sheetTitle').textContent='🔥 Upgrade to Ultra';
+    document.getElementById('sheetSub').textContent='Unlimited messages — $9.99/month';
+    body.innerHTML=`<div style="background:rgba(247,151,30,0.1);border:1px solid rgba(247,151,30,0.25);border-radius:12px;padding:14px;margin-bottom:12px;font-size:13px;color:rgba(255,255,255,0.7)">Plan: <strong style="color:#FFD200">Ultra — $9.99/month</strong><br><br>💳 Secure payment via Stripe<br>All major cards, Apple Pay & Google Pay</div><input class="sheet-input" id="sName" placeholder="Your Name"/><input class="sheet-input" id="sEmail" placeholder="Email Address" type="email"/>`;
+    btn.textContent='Pay $9.99 via Stripe';
+    btn.style.background='linear-gradient(135deg,#F7971E,#FFD200)';btn.style.color='#000';
+  }else if(type==='upgrade'){
+    document.getElementById('sheetTitle').textContent='💎 Message Limit Reached!';
+    document.getElementById('sheetSub').textContent='Upgrade to continue chatting';
+    body.innerHTML=`<div style="display:flex;gap:10px;margin-bottom:12px">
+      <button onclick="closeSheet();openSheet('pro')" style="flex:1;padding:13px;border-radius:12px;background:linear-gradient(135deg,#5B4FE8,#8B5CF6);color:#fff;border:none;cursor:pointer;font-weight:600;font-size:14px">⚡ Pro $4.99</button>
+      <button onclick="closeSheet();openSheet('ultra')" style="flex:1;padding:13px;border-radius:12px;background:linear-gradient(135deg,#F7971E,#FFD200);color:#000;border:none;cursor:pointer;font-weight:600;font-size:14px">🔥 Ultra $9.99</button>
+    </div>`;
+    btn.textContent='Maybe Later';btn.style.background='rgba(255,255,255,0.08)';
+  }
+  document.getElementById('sheetOverlay').classList.add('open');
+}
+function closeSheet(){document.getElementById('sheetOverlay').classList.remove('open');}
+function handleSheet(){
+  if(currentSheetType==='upgrade'){closeSheet();return;}
+  if(currentSheetType==='login'){
+    const name=document.getElementById('sName')?.value.trim();
+    const email=document.getElementById('sEmail')?.value.trim();
+    if(name){document.getElementById('profileName').textContent=name;document.getElementById('profileEmail').textContent=email||'guest@nexaai.com';}
+    closeSheet();showToast('Profile updated successfully! ✅');return;
+  }
+  closeSheet();showToast('Redirecting to secure payment... 💳');
+}
+function showToast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+</script>
+</body>
+</html>
